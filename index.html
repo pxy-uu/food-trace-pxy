@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>源味溯源 · 玉米与鸡蛋食品安全追溯</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f5f7f0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Helvetica, sans-serif;
+            color: #1e2a1f;
+            padding: 16px 12px 40px;
+        }
+
+        .container {
+            max-width: 660px;
+            margin: 0 auto;
+        }
+
+        /* 头部卡片 */
+        .hero {
+            background: linear-gradient(135deg, #2b5e2b 0%, #1f4a1a 100%);
+            color: white;
+            border-radius: 32px;
+            padding: 28px 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 12px 20px rgba(0,0,0,0.08);
+        }
+
+        .hero h1 {
+            font-size: 1.8rem;
+            letter-spacing: -0.3px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hero h1 span {
+            background: #f9b81b;
+            color: #2c5e1a;
+            font-size: 0.9rem;
+            padding: 4px 12px;
+            border-radius: 60px;
+            font-weight: 500;
+        }
+
+        .hero p {
+            margin-top: 12px;
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        /* 信息卡片通用样式 */
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 20px 22px;
+            margin-bottom: 18px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.03), 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: all 0.1s ease;
+            border: 1px solid #e9efdf;
+        }
+
+        .section-title {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 5px solid #f5a623;
+            padding-left: 14px;
+            color: #2c5e2a;
+        }
+
+        .info-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .info-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            border-bottom: 1px dashed #e2e8ce;
+            padding-bottom: 8px;
+        }
+
+        .info-label {
+            width: 100px;
+            font-weight: 600;
+            color: #587b2f;
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+        }
+
+        .info-value {
+            flex: 1;
+            color: #1e2a1f;
+            font-weight: 500;
+            word-break: break-word;
+        }
+
+        .badge-status {
+            display: inline-block;
+            background: #e6f4e0;
+            color: #2b6e2a;
+            font-weight: 700;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            border: 0.5px solid #bddb9b;
+        }
+
+        /* 物流时间轴 */
+        .timeline-list {
+            list-style: none;
+            margin-top: 8px;
+        }
+
+        .timeline-list li {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 14px;
+            font-size: 0.92rem;
+            position: relative;
+            padding-left: 8px;
+        }
+
+        .timeline-list li::before {
+            content: "??";
+            font-size: 0.9rem;
+            opacity: 0.7;
+            width: 24px;
+            display: inline-block;
+        }
+
+        /* 不同品类微调图标，js中动态覆盖，但保留默认 */
+        .timeline-list.corn li::before { content: "??"; }
+        .timeline-list.egg li::before { content: "??"; }
+
+        .timeline-date {
+            font-weight: 600;
+            color: #7f8c5e;
+            min-width: 100px;
+        }
+
+        .timeline-desc {
+            color: #2c3e2b;
+        }
+
+        .conclusion {
+            background: #fef9e3;
+            border-left: 5px solid #f3b33d;
+            padding: 16px 18px;
+            border-radius: 24px;
+            font-size: 0.96rem;
+            line-height: 1.45;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.7rem;
+            color: #8aa07a;
+            border-top: 1px solid #dde5ce;
+            padding-top: 20px;
+        }
+
+        .loading-placeholder {
+            text-align: center;
+            padding: 48px 20px;
+            color: #5d7643;
+            font-weight: 500;
+        }
+
+        .error-card {
+            background: #fff2f0;
+            border-left: 6px solid #d9534f;
+            color: #a33;
+        }
+
+        @media (max-width: 500px) {
+            .hero h1 { font-size: 1.4rem; }
+            .info-label { width: 85px; font-size: 0.8rem; }
+            .card { padding: 16px; }
+            .timeline-date { min-width: 75px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1>
+            ?? 源味溯源
+            <span>一物一码 · 安心食</span>
+        </h1>
+        <p>扫码查看｜玉米 · 鸡蛋 全程追溯信息</p >
+    </div>
+    <div id="app" class="loading-placeholder">?? 正在加载食品安全档案...</div>
+</div>
+
+<script>
+    // 获取URL参数中的id
+    const urlParams = new URLSearchParams(window.location.search);
+    const productId = urlParams.get('id');
+    const appContainer = document.getElementById('app');
+
+    // 辅助函数：动态构建页面内容
+    function renderProduct(product) {
+        if (!product) return;
+
+        // 根据品类微调时间轴图标风格 (仅视觉)
+        let timelineIconClass = '';
+        if (product.name && (product.name.includes('玉米') || product.name.includes('甜玉米'))) {
+            timelineIconClass = 'timeline-list corn';
+        } else if (product.name && (product.name.includes('蛋') || product.name.includes('鸡蛋'))) {
+            timelineIconClass = 'timeline-list egg';
+        } else {
+            timelineIconClass = 'timeline-list';
+        }
+
+        // 物流时间轴HTML生成
+        let logisticsHtml = '';
+        if (product.logistics && Array.isArray(product.logistics)) {
+            logisticsHtml = `<ul class="${timelineIconClass}">` + 
+                product.logistics.map(item => {
+                    // 支持格式“2026-05-10 采摘完成” 或者普通文本，优化展示
+                    let match = item.match(/^(\d{4}-\d{2}-\d{2})\s+(.*)$/);
+                    if (match) {
+                        return `<li><span class="timeline-date">${match[1]}</span><span class="timeline-desc">${match[2]}</span></li>`;
+                    } else {
+                        return `<li><span class="timeline-date">·</span><span class="timeline-desc">${item}</span></li>`;
+                    }
+                }).join('') + `</ul>`;
+        } else {
+            logisticsHtml = `<p style="color:#8b9a6e;">暂无详细物流数据</p >`;
+        }
+
+        // 安全显示检测结果徽章样式
+        const testResultClass = (product.testResult === '合格' || product.testResult === '合格（绿色）') ? 'badge-status' : 'badge-status';
+        
+        const html = `
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 8px;">
+                    <h2 style="font-size: 1.8rem; font-weight: 700; color: #2b5e2b;">${escapeHtml(product.name)}</h2>
+                    <span class="${testResultClass}">? ${escapeHtml(product.testResult)}</span>
+                </div>
+                <p style="color: #668a3e; margin-bottom: 10px; font-size: 0.85rem;">批次号：${escapeHtml(product.batch)}</p >
+            </div>
+
+            <!-- 基本信息 -->
+            <div class="card">
+                <div class="section-title">?? 一、基础信息</div>
+                <div class="info-grid">
+                    <div class="info-row"><div class="info-label">产品编号</div><div class="info-value">${escapeHtml(product.id)}</div></div>
+                    <div class="info-row"><div class="info-label">生产批次</div><div class="info-value">${escapeHtml(product.batch)}</div></div>
+                    <div class="info-row"><div class="info-label">产地溯源</div><div class="info-value">${escapeHtml(product.origin)}</div></div>
+                    <div class="info-row"><div class="info-label">生产日期</div><div class="info-value">${escapeHtml(product.date)}</div></div>
+                    <div class="info-row"><div class="info-label">保质期</div><div class="info-value">${escapeHtml(product.shelfLife)}</div></div>
+                    <div class="info-row"><div class="info-label">生产/企业</div><div class="info-value">${escapeHtml(product.producer)}</div></div>
+                </div>
+            </div>
+
+            <!-- 检测信息 -->
+            <div class="card">
+                <div class="section-title">?? 二、检验检疫报告</div>
+                <div class="info-grid">
+                    <div class="info-row"><div class="info-label">检测机构</div><div class="info-value">${escapeHtml(product.testOrg)}</div></div>
+                    <div class="info-row"><div class="info-label">检测结果</div><div class="info-value"><strong style="color:#2b6e2a;">${escapeHtml(product.testResult)}</strong> (符合国家食品安全标准)</div></div>
+                    ${product.testItem ? `<div class="info-row"><div class="info-label">重点指标</div><div class="info-value">${escapeHtml(product.testItem)}</div></div>` : ''}
+                </div>
+            </div>
+
+            <!-- 物流时间轴 -->
+            <div class="card">
+                <div class="section-title">?? 三、冷链/物流履历</div>
+                ${logisticsHtml}
+            </div>
+
+            <!-- 溯源结论 -->
+            <div class="card">
+                <div class="section-title">?? 四、溯源结论</div>
+                <div class="conclusion">
+                    ${escapeHtml(product.conclusion)}
+                </div>
+            </div>
+
+            <div class="footer-note">
+                ?? 智慧农业 · 透明供应链 | 数据实时同步 | 扫码验证为正品
+            </div>
+        `;
+        appContainer.innerHTML = html;
+    }
+
+    // 简单的防XSS
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // 主加载逻辑：读取json + 匹配id
+    async function loadProductData() {
+        if (!productId) {
+            appContainer.innerHTML = `
+                <div class="card error-card" style="text-align:center;">
+                    <div style="font-size: 2rem;">??</div>
+                    <h3>未检测到产品编号</h3>
+                    <p>请扫描正确的食品溯源二维码，或检查链接是否包含 <strong>?id=产品编号</strong> 参数。</p >
+                    <p style="margin-top:12px; font-size:0.8rem;">示例: index.html?id=CORN202605001</p >
+                </div>
+            `;
+            return;
+        }
+
+        try {
+            // 尝试加载 products.json (必须位于根目录)
+            const response = await fetch('products.json');
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status} - 无法加载 products.json 文件，请检查文件是否存在于仓库根目录`);
+            }
+            const products = await response.json();
+            if (!Array.isArray(products) || products.length === 0) {
+                throw new Error('products.json 数据格式错误：不是有效数组或为空');
+            }
+
+            const matchedProduct = products.find(p => p.id === productId);
+            if (!matchedProduct) {
+                appContainer.innerHTML = `
+                    <div class="card error-card" style="text-align:center;">
+                        <div style="font-size: 2rem;">??</div>
+                        <h3>未找到该产品信息</h3>
+                        <p>当前产品编号 <strong>${escapeHtml(productId)}</strong> 不存在于溯源数据库中。</p >
+                        <p>请核对二维码链接或联系生产商。</p >
+                    </div>
+                `;
+                return;
+            }
+
+            // 渲染成功页面
+            renderProduct(matchedProduct);
+
+        } catch (err) {
+            console.error('溯源系统加载失败:', err);
+            let errorMsg = err.message || '网络或数据解析错误';
+            if (errorMsg.includes('products.json')) {
+                errorMsg = '无法获取 products.json 文件，请确认GitHub Pages根目录已上传该文件且格式正确。';
+            }
+            appContainer.innerHTML = `
+                <div class="card error-card" style="text-align:center;">
+                    <div style="font-size: 2rem;">?? 数据加载失败</div>
+                    <p>${escapeHtml(errorMsg)}</p >
+                    <p style="margin-top:12px;">?? 常见原因：products.json 未上传 / JSON格式错误 / GitHub Pages未同步</p >
+                </div>
+            `;
+        }
+    }
+
+    loadProductData();
+</script>
+</body>
+</html>
